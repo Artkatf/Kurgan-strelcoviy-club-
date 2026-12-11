@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Стрелковый клуб Курганской области</title>
+<style>
+  :root {
+    --bg: #070d1c;
+    --card: #0f192d;
+    --card-border: #1e2f50;
+    --primary: #1a73e8;
+    --primary-bright: #2b8aff;
+    --text: #ffffff;
+    --text-muted: #8b9bb4;
+    --accent-cyan: #38bdf8;
+    --accent-red: #ef4444;
+    --alfa-red: #ef3124;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; display: flex; flex-direction: column; align-items: center; }
+  .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .badge-guest { background: #14223d; border: 1px solid var(--card-border); padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; color: #dbeafe; }
+  .btn-auth { background: linear-gradient(180deg, #1d7afc, #0b5ed7); color: #fff; border: none; padding: 9px 18px; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-logout { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  .hero { background: linear-gradient(180deg, #0f1d38 0%, #0b1426 100%); border: 1px solid var(--card-border); border-radius: 20px; padding: 22px 16px; text-align: center; }
+  .hero h1 { font-size: 21px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; line-height: 1.25; margin-bottom: 10px; }
+  .hero-sub { font-size: 11px; letter-spacing: 2.5px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 14px; }
+  .sponsor-pill { display: inline-flex; align-items: center; gap: 8px; background: #0a1120; border: 1px solid #1e2d4a; padding: 6px 14px; border-radius: 20px; font-size: 12px; color: #cbd5e1; }
+  .alfa-icon { background: var(--alfa-red); color: #fff; font-weight: 900; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tab-btn { background: #111c33; border: 1px solid var(--card-border); color: #cbd5e1; padding: 12px 6px; border-radius: 22px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.2s; }
+  .tab-btn.active { background: linear-gradient(180deg, #2585ff, #0d6efd); color: #fff; border-color: #3b82f6; box-shadow: 0 4px 12px rgba(26, 115, 232, 0.35); }
+
+  .section-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  .section-title::before { content: ""; display: block; width: 4px; height: 18px; background: var(--accent-cyan); border-radius: 2px; }
+
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .card h2 { font-size: 18px; font-weight: 700; }
+  .card p { font-size: 13.5px; color: #94a3b8; line-height: 1.45; }
+
+  .hint-pill { display: inline-block; align-self: flex-start; background: #14223d; border: 1px solid var(--card-border); color: #94a3b8; font-size: 12px; padding: 6px 12px; border-radius: 14px; }
+  .person-card { background: #101b30; border: 1px solid var(--card-border); border-left: 4px solid var(--accent-cyan); border-radius: 14px; padding: 14px 16px; cursor: pointer; user-select: none; }
+  .person-role { font-size: 11px; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .person-name { font-size: 16px; font-weight: 700; color: #fff; }
+  .search-input { width: 100%; background: #0c1424; border: 1px solid var(--card-border); border-radius: 14px; padding: 12px 14px; color: #fff; font-size: 14px; outline: none; }
+  .search-input::placeholder { color: #64748b; }
+
+  .sched-row { display: flex; justify-content: space-between; align-items: center; background: #0c1424; border: 1px solid #1a2947; padding: 12px 14px; border-radius: 14px; gap: 8px; }
+  .sched-day { font-size: 15px; font-weight: 600; }
+  .sched-time { background: #112240; border: 1px solid #1e3a6e; color: var(--accent-cyan); padding: 6px 12px; border-radius: 14px; font-size: 13px; font-weight: 700; }
+  .sched-edit-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center; background: #0c1424; border: 1px solid #1a2947; padding: 8px 10px; border-radius: 12px; }
+  .sched-edit-row input { width: 100%; background: #09101f; border: 1px solid #22355c; color: #fff; padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+  .btn-del-small { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+  /* Timer */
+  .timer-box { background: #09101f; border: 1px solid #1a2947; border-radius: 16px; padding: 20px; text-align: center; }
+  .timer-phase { font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--accent-cyan); text-transform: uppercase; margin-bottom: 6px; }
+  .timer-digits { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+  .timer-meta { font-size: 13px; color: #94a3b8; }
+  .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .btn-sec { background: #14223d; border: 1px solid #233863; color: #fff; padding: 12px 8px; border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-pri { background: linear-gradient(180deg, #2585ff, #0d6efd); border: none; color: #fff; padding: 12px 8px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
+
+  /* Mode pills */
+  .mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .mode-btn { background: #121f38; border: 1px solid #22355c; color: #cbd5e1; padding: 9px 4px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .mode-btn.active { background: #1a73e8; color: #fff; border-color: #3b82f6; }
+
+  .canvas-box { background: #080e1c; border: 1px solid #192847; border-radius: 16px; padding: 14px; text-align: center; }
+  .canvas-label { font-size: 11px; letter-spacing: 1.5px; color: #8b9bb4; text-transform: uppercase; margin-bottom: 10px; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+  .eight-status { display: flex; justify-content: space-between; font-size: 13px; color: #94a3b8; margin-top: 10px; margin-bottom: 12px; padding: 0 4px; }
+  .eight-status span.active-st { color: #2b8aff; font-weight: 700; }
+
+  .footer { text-align: center; font-size: 12px; color: #64748b; padding: 16px 0 24px; line-height: 1.5; }
+  .hidden { display: none !important; }
+
+  /* Fullscreen Modal */
+  .fs-overlay { position: fixed; inset: 0; background: #050a16; z-index: 9999; display: flex; flex-direction: column; justify-content: space-between; padding: 18px 16px 14px; }
+  .fs-header { display: flex; flex-direction: column; gap: 12px; }
+  .fs-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .fs-title { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.35; color: #f8fafc; }
+  .fs-actions { display: flex; gap: 8px; }
+  .fs-btn { background: #0d172a; border: 1px solid #1f3258; color: #fff; padding: 9px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; line-height: 1.25; text-align: center; }
+  .fs-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; overflow: hidden; }
+  .rules-box { background: #0d182e; border: 1px solid #1e3a6e; border-radius: 16px; padding: 14px 16px; font-size: 13.5px; line-height: 1.45; color: #dbeafe; }
+  .rules-box strong { color: var(--accent-cyan); }
+
+  /* Simple Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal-card { background: #0f192d; border: 1px solid #253b66; border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .modal-card select, .modal-card input { width: 100%; background: #09101f; border: 1px solid #22355c; color: #fff; padding: 11px; border-radius: 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="badge-guest" id="userBadge">Гость</div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="btn-logout hidden" id="logoutBtn" onclick="doLogout()">Выйти</button>
+      <button class="btn-auth" onclick="openAuthModal()">Войти / Регистрация</button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Стрелковый клуб<br>Курганской области</h1>
+    <div class="hero-sub">Точность • Выдержка • Мастерство</div>
+    <div class="sponsor-pill">
+      <span>СПОНСОРСТВО •</span>
+      <span class="alfa-icon">А</span>
+      <strong style="color:#fff;">Альфа-Банк</strong>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-club" onclick="switchTab('club')">Клуб и состав</button>
+    <button class="tab-btn" id="tab-sched" onclick="switchTab('sched')">Занятия</button>
+    <button class="tab-btn" id="tab-book" onclick="switchTab('book')">Учебник</button>
+  </div>
+
+  <!-- TAB 1: Клуб и состав -->
+  <div id="view-club" class="container" style="gap:14px;">
+    <div class="section-title">Тренерский и судейский состав</div>
+    <div class="hint-pill">Двойное нажатие — анкета</div>
+    <div id="staffList" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+    <div class="section-title" style="margin-top:8px;">Участники клуба</div>
+    <div class="hint-pill">Двойное нажатие — анкета</div>
+    <input type="text" class="search-input" id="memberSearch" placeholder="Поиск участника по фамилии или имени..." oninput="renderMembers()">
+    <div id="memberList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+
+  <!-- TAB 2: Занятия -->
+  <div id="view-sched" class="container hidden" style="gap:14px;">
+    <div class="section-title">Расписание занятий</div>
+
+    <div class="card">
+      <div>
+        <h2>Группа Евгения Валентиновича</h2>
+        <p style="color:var(--accent-cyan);font-size:13px;margin-top:2px;">Тренер: Осипов Евгений Валентинович</p>
+      </div>
+      <div id="schedList-ev" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button class="btn-sec hidden" id="editSchedBtn-ev" style="width:100%;" onclick="openSchedModal('ev')">Редактировать расписание</button>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>Группа Сергея Викторовича</h2>
+        <p style="color:var(--accent-cyan);font-size:13px;margin-top:2px;">Тренер: Черников Сергей Викторович</p>
+      </div>
+      <div id="schedList-sv" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button class="btn-sec hidden" id="editSchedBtn-sv" style="width:100%;" onclick="openSchedModal('sv')">Редактировать расписание</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: Учебник -->
+  <div id="view-book" class="container hidden" style="gap:14px;">
+    <div class="section-title">Учебник тренировок</div>
+
+    <!-- Таймер 30+30 -->
+    <div class="card">
+      <h2>Таймер «30+30»</h2>
+      <p>Подготовка 6 сек → Удержание 30 сек → Отдых 30 сек (4 цикла по 10 поднятий). Сигналы только свистком.</p>
+      <div class="timer-box">
+        <div class="timer-phase" id="tPhase">ПОДГОТОВКА</div>
+        <div class="timer-digits" id="tDigits">00:06</div>
+        <div class="timer-meta" id="tMeta">Цикл 1 из 4 • Поднятие 1 из 10</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-pri" id="tStartBtn" onclick="toggleTimer()">Старт</button>
+        <button class="btn-sec" onclick="resetTimer()">Сброс</button>
+        <button class="btn-sec" onclick="playWhistle()">Свисток</button>
+      </div>
+    </div>
+
+    <!-- Восьмёрка — Поводка -->
+    <div class="card">
+      <h2>Восьмёрка — Поводка</h2>
+      <p>Плавное ведение по траектории горизонтальной восьмёрки без остановок (полный круг — 21 секунда).</p>
+      <div class="mode-row">
+        <button class="mode-btn active" id="m8-classic" onclick="setEightMode('classic')">Классика</button>
+        <button class="mode-btn" id="m8-center" onclick="setEightMode('center')">3 сек (центр)</button>
+        <button class="mode-btn" id="m8-loops" onclick="setEightMode('loops')">3 сек (петли)</button>
+      </div>
+      <div class="canvas-box">
+        <div class="canvas-label">ТРАЕКТОРИЯ ПОВОДКИ «ВОСЬМЁРКА»</div>
+        <canvas id="canvasEightPreview" width="320" height="150"></canvas>
+        <div class="eight-status">
+          <span id="st-left">Левая петля</span>
+          <span id="st-center" class="active-st">Движение</span>
+          <span id="st-right">Правая петля</span>
+        </div>
+        <button class="btn-pri" onclick="openFullscreen('eight')">Запустить на весь экран</button>
+      </div>
+    </div>
+
+    <!-- Вертикальная Олимпика -->
+    <div class="card">
+      <h2>Вертикальная Олимпика</h2>
+      <p>Упражнение по вертикали с 5 кругами, верхними и нижними красными контрольными точками и центральной синей точкой выстрела на 3-м круге снизу.</p>
+      <div class="canvas-box">
+        <div class="canvas-label">СХЕМА «ВЕРТИКАЛЬНАЯ ОЛИМПИКА»</div>
+        <canvas id="canvasVertPreview" width="160" height="310"></canvas>
+      </div>
+      <button class="btn-pri" onclick="openFullscreen('vert')">Открыть на весь экран</button>
+    </div>
+
+    <!-- Горизонтальная Олимпика -->
+    <div class="card">
+      <h2>Горизонтальная Олимпика</h2>
+      <p>Упражнение по горизонтали с 5 кругами, левыми и правыми красными контрольными точками и центральной синей точкой выстрела на 3-м круге (по центру).</p>
+      <div class="canvas-box">
+        <div class="canvas-label">СХЕМА «ГОРИЗОНТАЛЬНАЯ ОЛИМПИКА»</div>
+        <canvas id="canvasHorizPreview" width="320" height="110"></canvas>
+      </div>
+      <button class="btn-pri" onclick="openFullscreen('horiz')">Открыть на весь экран</button>
+    </div>
+
+    <!-- Горизонтальная 5-зарядка -->
+    <div class="card">
+      <h2>Горизонтальная 5-зарядка</h2>
+      <p>Упражнение по горизонтали на 5 мишеней (5-зарядный пистолет) с левыми и правыми красными контрольными точками и голубыми точками выстрела в центре каждого круга.</p>
+      <div class="canvas-box">
+        <div class="canvas-label">СХЕМА «ГОРИЗОНТАЛЬНАЯ 5-ЗАРЯДКА»</div>
+        <canvas id="canvasFivePreview" width="320" height="110"></canvas>
+      </div>
+      <button class="btn-pri" onclick="openFullscreen('five')">Открыть на весь экран</button>
+    </div>
+
+    <!-- Панель разработчика -->
+    <div class="card hidden" id="devPanelCard">
+      <h2>Панель разработчика</h2>
+      <p>Полный доступ к изменению данных спортсменов, разрядов, возраста и паролей.</p>
+      <button class="btn-sec" style="width:100%;" onclick="openDevModal()">Редактировать участников и пароли</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    Стрелковый клуб Курганской области •<br>
+    Официальный спонсор: Альфа-Банк
+  </div>
+</div>
+
+<!-- FULLSCREEN MODAL -->
+<div id="fsModal" class="fs-overlay hidden">
+  <div class="fs-header">
+    <div class="fs-top-row">
+      <div class="fs-title" id="fsTitle">ТРЕНАЖЁР</div>
+      <div class="fs-actions">
+        <button class="fs-btn hidden" id="fsRulesToggle" onclick="toggleFsRules()">Правила</button>
+        <button class="fs-btn" onclick="closeFullscreen()">Закрыть<br>✕</button>
+      </div>
+    </div>
+    <div class="mode-row hidden" id="fsEightModes" style="width:100%;">
+      <button class="mode-btn active" id="fsm8-classic" onclick="setEightMode('classic')">Классика</button>
+      <button class="mode-btn" id="fsm8-center" onclick="setEightMode('center')">3 сек (центр)</button>
+      <button class="mode-btn" id="fsm8-loops" onclick="setEightMode('loops')">3 сек (петли)</button>
+    </div>
+  </div>
+
+  <div class="fs-body">
+    <canvas id="fsCanvas"></canvas>
+  </div>
+
+  <div id="fsFooter">
+    <div class="eight-status hidden" id="fsEightStatus" style="font-size:14px;margin:0;padding:4px 8px;">
+      <span id="fs-st-left">Левая петля</span>
+      <span id="fs-st-center" class="active-st">Движение</span>
+      <span id="fs-st-right">Правая петля</span>
+    </div>
+    <div class="rules-box hidden" id="fsRulesBox"></div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal-bg hidden">
+  <div class="modal-card">
+    <h3 style="font-size:18px;">Вход в систему</h3>
+    <select id="authSelect"></select>
+    <input type="password" id="authPass" placeholder="Введите пароль">
+    <div id="authErr" style="color:#ef4444;font-size:13px;" class="hidden">Неверный пароль</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-pri" onclick="doLogin()">Войти</button>
+      <button class="btn-sec" onclick="closeModal('authModal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profileModal" class="modal-bg hidden">
+  <div class="modal-card">
+    <h3 style="font-size:18px;" id="profName">Анкета</h3>
+    <p id="profDetails" style="font-size:14px;color:#cbd5e1;line-height:1.5;"></p>
+    <button class="btn-sec" onclick="closeModal('profileModal')">Закрыть</button>
+  </div>
+</div>
+
+<!-- SCHEDULE EDIT MODAL -->
+<div id="schedModal" class="modal-bg hidden">
+  <div class="modal-card">
+    <h3 style="font-size:18px;" id="schedModalTitle">Редактировать расписание</h3>
+    <div id="schedEditContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <button class="btn-sec" onclick="addSchedRow()">+ Добавить день</button>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn-pri" onclick="saveSchedule()">Сохранить</button>
+      <button class="btn-sec" onclick="closeModal('schedModal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- DEV MODAL -->
+<div id="devModal" class="modal-bg hidden">
+  <div class="modal-card">
+    <h3 style="font-size:18px;">Редактор профиля</h3>
+    <select id="devSelect" onchange="loadDevUser()"></select>
+    <input type="text" id="devAge" placeholder="Возраст (лет)">
+    <input type="text" id="devRank" placeholder="Разряд / Должность">
+    <select id="devGroup">
+      <option value="Группа Евгения Валентиновича">Группа Евгения Валентиновича</option>
+      <option value="Группа Сергея Викторовича">Группа Сергея Викторовича</option>
+      <option value="Без группы">Без группы</option>
+    </select>
+    <input type="text" id="devPass" placeholder="Пароль">
+    <div style="display:flex;gap:8px;">
+      <button class="btn-pri" onclick="saveDevUser()">Сохранить</button>
+      <button class="btn-sec" onclick="closeModal('devModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const users = [
+  { id: 1, name: "Осипов Евгений Валентинович", role: "ТРЕНЕР", age: "42", rank: "Тренер высшей категории", group: "Группа Евгения Валентиновича", pass: "4545", coachGroup: "ev" },
+  { id: 2, name: "Черников Сергей Викторович", role: "ТРЕНЕР", age: "45", rank: "Тренер", group: "Группа Сергея Викторовича", pass: "5454", coachGroup: "sv" },
+  { id: 3, name: "Андрей Иванович", role: "СУДЬЯ", age: "50", rank: "Спортивный судья", group: "Без группы", pass: "6565" },
+  { id: 4, name: "Стогов Артур", role: "СПОРТСМЕН", age: "13", rank: "б/р", group: "Группа Евгения Валентиновича", pass: "4444" },
+  { id: 5, name: "Медовиков Кирилл", role: "СПОРТСМЕН", age: "14", rank: "1 взрослый разряд", group: "Группа Евгения Валентиновича", pass: "7777" },
+  { id: 6, name: "Мякишева Анна", role: "СПОРТСМЕН", age: "13", rank: "3 взрослый разряд", group: "Группа Евгения Валентиновича", pass: "6666" },
+  { id: 7, name: "Бахматов Евгений", role: "СПОРТСМЕН", age: "14", rank: "3 взрослый разряд", group: "Группа Сергея Викторовича", pass: "3333" },
+  { id: 8, name: "Кокухина Арина", role: "СПОРТСМЕН", age: "12", rank: "б/р", group: "Группа Евгения Валентиновича", pass: "5555" },
+  { id: 9, name: "Тупицын Игорь", role: "СПОРТСМЕН", age: "18", rank: "КМС", group: "Группа Сергея Викторовича", pass: "2222" },
+  { id: 10, name: "Хромович Кира", role: "СПОРТСМЕН", age: "17", rank: "КМС", group: "Группа Евгения Валентиновича", pass: "1111" },
+  { id: 11, name: "Кочегурова Маргарита", role: "СПОРТСМЕН", age: "15", rank: "1 взрослый разряд", group: "Группа Евгения Валентиновича", pass: "1090" },
+  { id: 12, name: "Сизова Мария", role: "СПОРТСМЕН", age: "16", rank: "1 взрослый разряд", group: "Группа Сергея Викторовича", pass: "9999" },
+  { id: 13, name: "Макар", role: "СПОРТСМЕН", age: "15", rank: "1 взрослый разряд", group: "Группа Евгения Валентиновича", pass: "1009" },
+  { id: 99, name: "Разработчик", role: "РАЗРАБОТЧИК", age: "—", rank: "Администратор системы", group: "Все группы", pass: "8888", hiddenInList: true }
+];
+
+let currentUser = null;
+
+const schedules = {
+  ev: [
+    { day: "Вторник", time: "15:30 – 17:45" },
+    { day: "Среда", time: "15:30 – 17:45" },
+    { day: "Четверг", time: "15:30 – 17:45" },
+    { day: "Суббота", time: "09:00 – 11:30" },
+    { day: "Воскресенье", time: "09:00 – 11:30" }
+  ],
+  sv: [
+    { day: "Понедельник", time: "15:30 – 17:45" },
+    { day: "Среда", time: "15:30 – 17:45" },
+    { day: "Пятница", time: "15:30 – 17:45" }
+  ]
+};
+
+let editingSchedGroup = null;
+
+function renderClub() {
+  const staffEl = document.getElementById('staffList');
+  staffEl.innerHTML = '';
+  users.filter(u => !u.hiddenInList && u.role !== 'СПОРТСМЕН').forEach(u => {
+    const div = document.createElement('div');
+    div.className = 'person-card';
+    div.innerHTML = `<div class="person-role">${u.role}</div><div class="person-name">${u.name}</div>`;
+    div.ondblclick = () => showProfile(u);
+    staffEl.appendChild(div);
+  });
+  renderMembers();
+}
+
+function renderMembers() {
+  const q = document.getElementById('memberSearch').value.toLowerCase();
+  const memEl = document.getElementById('memberList');
+  memEl.innerHTML = '';
+  users.filter(u => !u.hiddenInList && u.role === 'СПОРТСМЕН' && u.name.toLowerCase().includes(q)).forEach(u => {
+    const div = document.createElement('div');
+    div.className = 'person-card';
+    div.innerHTML = `<div class="person-name">${u.name}</div>`;
+    div.ondblclick = () => showProfile(u);
+    memEl.appendChild(div);
+  });
+}
+
+function renderSchedules() {
+  ['ev', 'sv'].forEach(g => {
+    const box = document.getElementById('schedList-' + g);
+    box.innerHTML = schedules[g].map(item => `
+      <div class="sched-row">
+        <span class="sched-day">${item.day}</span>
+        <span class="sched-time">${item.time}</span>
+      </div>
+    `).join('');
+  });
+  updatePermissions();
+}
+
+function updatePermissions() {
+  const canEditEv = currentUser && (currentUser.role === 'РАЗРАБОТЧИК' || currentUser.coachGroup === 'ev');
+  const canEditSv = currentUser && (currentUser.role === 'РАЗРАБОТЧИК' || currentUser.coachGroup === 'sv');
+  const isDev = currentUser && currentUser.role === 'РАЗРАБОТЧИК';
+
+  document.getElementById('editSchedBtn-ev').classList.toggle('hidden', !canEditEv);
+  document.getElementById('editSchedBtn-sv').classList.toggle('hidden', !canEditSv);
+  document.getElementById('devPanelCard').classList.toggle('hidden', !isDev);
+  document.getElementById('logoutBtn').classList.toggle('hidden', !currentUser);
+}
+
+function openSchedModal(groupKey) {
+  editingSchedGroup = groupKey;
+  document.getElementById('schedModalTitle').textContent =
+    groupKey === 'ev' ? 'Расписание: Группа Евгения Валентиновича' : 'Расписание: Группа Сергея Викторовича';
+  const cont = document.getElementById('schedEditContainer');
+  cont.innerHTML = '';
+  schedules[groupKey].forEach(item => appendSchedEditRow(item.day, item.time));
+  document.getElementById('schedModal').classList.remove('hidden');
+}
+
+function appendSchedEditRow(day = '', time = '') {
+  const cont = document.getElementById('schedEditContainer');
+  const row = document.createElement('div');
+  row.className = 'sched-edit-row';
+  row.innerHTML = `
+    <input type="text" class="s-day-in" placeholder="День недели" value="${day}">
+    <input type="text" class="s-time-in" placeholder="15:30 – 17:45" value="${time}">
+    <button class="btn-del-small" onclick="this.parentElement.remove()">✕</button>
+  `;
+  cont.appendChild(row);
+}
+
+function addSchedRow() {
+  appendSchedEditRow('', '');
+}
+
+function saveSchedule() {
+  if (!editingSchedGroup) return;
+  const rows = document.querySelectorAll('#schedEditContainer .sched-edit-row');
+  const updated = [];
+  rows.forEach(r => {
+    const d = r.querySelector('.s-day-in').value.trim();
+    const t = r.querySelector('.s-time-in').value.trim();
+    if (d && t) updated.push({ day: d, time: t });
+  });
+  schedules[editingSchedGroup] = updated;
+  renderSchedules();
+  closeModal('schedModal');
+}
+
+function showProfile(u) {
+  document.getElementById('profName').textContent = u.name;
+  document.getElementById('profDetails').innerHTML = `
+    <strong>Статус:</strong> ${u.role}<br>
+    <strong>Возраст:</strong> ${u.age} лет<br>
+    <strong>Разряд / Должность:</strong> ${u.rank}<br>
+    <strong>Группа:</strong> ${u.group}
+  `;
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function switchTab(t) {
+  ['club', 'sched', 'book'].forEach(id => {
+    document.getElementById('view-' + id).classList.toggle('hidden', id !== t);
+    document.getElementById('tab-' + id).classList.toggle('active', id === t);
+  });
+}
+
+/* Auth & Dev */
+function openAuthModal() {
+  const sel = document.getElementById('authSelect');
+  sel.innerHTML = users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+  document.getElementById('authPass').value = '';
+  document.getElementById('authErr').classList.add('hidden');
+  document.getElementById('authModal').classList.remove('hidden');
+}
+function doLogin() {
+  const id = +document.getElementById('authSelect').value;
+  const pass = document.getElementById('authPass').value;
+  const u = users.find(x => x.id === id);
+  if (u && u.pass === pass) {
+    currentUser = u;
+    document.getElementById('userBadge').textContent = u.role === 'РАЗРАБОТЧИК' ? 'Разработчик' : u.name.split(' ')[0];
+    updatePermissions();
+    closeModal('authModal');
+  } else {
+    document.getElementById('authErr').classList.remove('hidden');
+  }
+}
+function doLogout() {
+  currentUser = null;
+  document.getElementById('userBadge').textContent = 'Гость';
+  updatePermissions();
+}
+function openDevModal() {
+  const sel = document.getElementById('devSelect');
+  sel.innerHTML = users.filter(u => !u.hiddenInList).map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+  loadDevUser();
+  document.getElementById('devModal').classList.remove('hidden');
+}
+function loadDevUser() {
+  const id = +document.getElementById('devSelect').value;
+  const u = users.find(x => x.id === id);
+  if (!u) return;
+  document.getElementById('devAge').value = u.age;
+  document.getElementById('devRank').value = u.rank;
+  document.getElementById('devGroup').value = u.group;
+  document.getElementById('devPass').value = u.pass;
+}
+function saveDevUser() {
+  const id = +document.getElementById('devSelect').value;
+  const u = users.find(x => x.id === id);
+  if (!u) return;
+  u.age = document.getElementById('devAge').value;
+  u.rank = document.getElementById('devRank').value;
+  u.group = document.getElementById('devGroup').value;
+  u.pass = document.getElementById('devPass').value;
+  renderClub();
+  closeModal('devModal');
+}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+/* Timer 30+30 */
+let tInterval = null, tRunning = false;
+let tPhase = 'prep', tSec = 6, tCycle = 1, tLift = 1;
+
+function playWhistle() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(2800, ctx.currentTime);
+    osc.frequency.linearRampToValueAtTime(3100, ctx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.45);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.45);
+  } catch (e) {}
+}
+
+function updateTimerUI() {
+  const map = { prep: 'ПОДГОТОВКА', hold: 'УДЕРЖАНИЕ', rest: 'ОТДЫХ' };
+  document.getElementById('tPhase').textContent = map[tPhase];
+  document.getElementById('tDigits').textContent = '00:' + String(tSec).padStart(2, '0');
+  document.getElementById('tMeta').textContent = `Цикл ${tCycle} из 4 • Поднятие ${tLift} из 10`;
+}
+
+function toggleTimer() {
+  if (tRunning) {
+    clearInterval(tInterval); tRunning = false;
+    document.getElementById('tStartBtn').textContent = 'Старт';
+  } else {
+    tRunning = true;
+    document.getElementById('tStartBtn').textContent = 'Пауза';
+    tInterval = setInterval(() => {
+      tSec--;
+      if (tSec <= 0) {
+        playWhistle();
+        if (tPhase === 'prep') { tPhase = 'hold'; tSec = 30; }
+        else if (tPhase === 'hold') { tPhase = 'rest'; tSec = 30; }
+        else {
+          tLift++;
+          if (tLift > 10) { tLift = 1; tCycle++; }
+          if (tCycle > 4) { resetTimer(); return; }
+          tPhase = 'hold'; tSec = 30;
+        }
+      }
+      updateTimerUI();
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(tInterval); tRunning = false;
+  tPhase = 'prep'; tSec = 6; tCycle = 1; tLift = 1;
+  document.getElementById('tStartBtn').textContent = 'Старт';
+  updateTimerUI();
+}
+
+/* Eight Animation (21s full loop) */
+let eightMode = 'classic';
+let eightPhase = 0;
+let pauseTimer = 0;
+let lastTime = performance.now();
+
+function setEightMode(m) {
+  eightMode = m;
+  ['classic', 'center', 'loops'].forEach(k => {
+    document.getElementById('m8-' + k).classList.toggle('active', k === m);
+    document.getElementById('fsm8-' + k).classList.toggle('active', k === m);
+  });
+}
+
+function drawEight(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2;
+  const rx = w * 0.42, ry = h * 0.68;
+
+  ctx.save();
+  ctx.strokeStyle = '#1e73e8';
+  ctx.lineWidth = Math.max(3.2, w * 0.011);
+  ctx.lineCap = 'round';
+  ctx.setLineDash([Math.max(4, w * 0.013), Math.max(6, w * 0.019)]);
+  ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const a = (i / 240) * Math.PI * 2;
+    const x = cx + rx * Math.sin(a);
+    const y = cy + ry * Math.sin(2 * a) * 0.5;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Center red dot
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(cx, cy, Math.max(5.5, w * 0.018), 0, Math.PI * 2);
+  ctx.fill();
+
+  // Moving cyan dot
+  const a = t * Math.PI * 2;
+  const bx = cx + rx * Math.sin(a);
+  const by = cy + ry * Math.sin(2 * a) * 0.5;
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.arc(bx, by, Math.max(7.5, w * 0.025), 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/* Olympika & 5-Charge Drawings */
+function drawVertOlympika(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2;
+  const step = h / 5.4;
+  const r = step * 0.44;
+  const startY = step * 0.7;
+
+  ctx.save();
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(cx, startY - r);
+  ctx.lineTo(cx, startY + 4 * step + r);
+  ctx.stroke();
+  ctx.restore();
+
+  for (let i = 0; i < 5; i++) {
+    const cy = startY + i * step;
+    ctx.strokeStyle = '#2585ff';
+    ctx.lineWidth = Math.max(2.5, r * 0.09);
+    if (i === 2) {
+      ctx.fillStyle = 'rgba(37, 133, 255, 0.14)';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+    const dotR = Math.max(4, r * 0.14);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(cx, cy - r, dotR, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy + r, dotR, 0, Math.PI * 2); ctx.fill();
+
+    if (i === 2) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(cx, cy, dotR * 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+function drawHorizCircles(ctx, w, h, allBlueDots) {
+  ctx.clearRect(0, 0, w, h);
+  const cy = h / 2;
+  const step = w / 5.3;
+  const r = step * 0.42;
+  const startX = (w - 4 * step) / 2;
+
+  ctx.save();
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(startX - r, cy);
+  ctx.lineTo(startX + 4 * step + r, cy);
+  ctx.stroke();
+  ctx.restore();
+
+  for (let i = 0; i < 5; i++) {
+    const cx = startX + i * step;
+    const hasBlue = allBlueDots || (i === 2);
+    ctx.strokeStyle = '#2585ff';
+    ctx.lineWidth = Math.max(2.5, r * 0.09);
+    if (hasBlue) {
+      ctx.fillStyle = 'rgba(37, 133, 255, 0.14)';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+    const dotR = Math.max(4, r * 0.15);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(cx - r, cy, dotR, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + r, cy, dotR, 0, Math.PI * 2); ctx.fill();
+
+    if (hasBlue) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(cx, cy, dotR * 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+/* Fullscreen Management */
+let currentFsMode = null;
+let showRules = true;
+
+const RULES_TEXT = {
+  vert: '<strong>Выполнение на одном дыхании:</strong> двигайтесь снизу вверх с остановкой на <strong>1 секунду</strong> на каждой красной точке (кроме синей), затем от крайней точки снова поднимитесь по точкам снизу до <strong>синей точки</strong> в центре 3-го круга и плавно щёлкните.',
+  horiz: '<strong>Выполнение на одном дыхании:</strong> двигайтесь слева направо (или справа налево) с остановкой на <strong>1 секунду</strong> на каждой красной точке (кроме синей), затем от крайней точки вернитесь по точкам до <strong>синей точки</strong> в центре 3-го круга и плавно щёлкните.',
+  five: '<strong>Горизонтальная 5-зарядка:</strong> последовательное ведение по 5 мишеням с контрольными красными точками и выстрелом в центральную голубую точку каждого из 5 кругов.'
+};
+
+function openFullscreen(mode) {
+  currentFsMode = mode;
+  showRules = true;
+  const modal = document.getElementById('fsModal');
+  const title = document.getElementById('fsTitle');
+  const rulesBtn = document.getElementById('fsRulesToggle');
+  const rulesBox = document.getElementById('fsRulesBox');
+  const eightModes = document.getElementById('fsEightModes');
+  const eightStatus = document.getElementById('fsEightStatus');
+
+  modal.classList.remove('hidden');
+  rulesBtn.classList.add('hidden');
+  rulesBox.classList.add('hidden');
+  eightModes.classList.add('hidden');
+  eightStatus.classList.add('hidden');
+
+  if (mode === 'eight') {
+    title.innerHTML = 'ТРАЕКТОРИЯ ПОВОДКИ<br>«ВОСЬМЁРКА»';
+    eightModes.classList.remove('hidden');
+    eightStatus.classList.remove('hidden');
+  } else if (mode === 'vert') {
+    title.innerHTML = 'ВЕРТИКАЛЬНАЯ<br>ОЛИМПИКА';
+    rulesBtn.classList.remove('hidden');
+    rulesBox.classList.remove('hidden');
+    rulesBox.innerHTML = RULES_TEXT.vert;
+  } else if (mode === 'horiz') {
+    title.innerHTML = 'ГОРИЗОНТАЛЬНАЯ<br>ОЛИМПИКА';
+    rulesBtn.classList.remove('hidden');
+    rulesBox.classList.remove('hidden');
+    rulesBox.innerHTML = RULES_TEXT.horiz;
+  } else if (mode === 'five') {
+    title.innerHTML = 'ГОРИЗОНТАЛЬНАЯ<br>5-ЗАРЯДКА';
+    rulesBtn.classList.remove('hidden');
+    rulesBox.classList.remove('hidden');
+    rulesBox.innerHTML = RULES_TEXT.five;
+  }
+  resizeFsCanvas();
+}
+
+function toggleFsRules() {
+  showRules = !showRules;
+  document.getElementById('fsRulesBox').classList.toggle('hidden', !showRules);
+  resizeFsCanvas();
+}
+
+function closeFullscreen() {
+  currentFsMode = null;
+  document.getElementById('fsModal').classList.add('hidden');
+}
+
+function resizeFsCanvas() {
+  if (!currentFsMode) return;
+  const c = document.getElementById('fsCanvas');
+  const maxW = Math.min(window.innerWidth - 20, 600);
+  const maxH = window.innerHeight - (showRules && currentFsMode !== 'eight' ? 230 : 185);
+
+  if (currentFsMode === 'eight') {
+    c.width = maxW;
+    c.height = Math.min(maxH, maxW * 0.55);
+  } else if (currentFsMode === 'vert') {
+    c.width = Math.min(maxW, 240);
+    c.height = Math.max(360, maxH);
+    drawVertOlympika(c.getContext('2d'), c.width, c.height);
+  } else if (currentFsMode === 'horiz') {
+    c.width = maxW;
+    c.height = Math.min(maxH, maxW * 0.45);
+    drawHorizCircles(c.getContext('2d'), c.width, c.height, false);
+  } else if (currentFsMode === 'five') {
+    c.width = maxW;
+    c.height = Math.min(maxH, maxW * 0.45);
+    drawHorizCircles(c.getContext('2d'), c.width, c.height, true);
+  }
+}
+
+window.addEventListener('resize', resizeFsCanvas);
+
+/* Animation Loop (21s period for Eight) */
+function animate(now) {
+  const dt = (now - lastTime) / 1000;
+  lastTime = now;
+
+  if (pauseTimer > 0) {
+    pauseTimer -= dt;
+  } else {
+    const prev = eightPhase;
+    eightPhase = (eightPhase + dt / 21) % 1;
+
+    if (eightMode === 'center') {
+      if ((prev < 0.5 && eightPhase >= 0.5) || (prev > 0.9 && eightPhase < 0.1)) {
+        pauseTimer = 3;
+      }
+    } else if (eightMode === 'loops') {
+      if ((prev < 0.25 && eightPhase >= 0.25) || (prev < 0.75 && eightPhase >= 0.75)) {
+        pauseTimer = 3;
+      }
+    }
+  }
+
+  const isRight = eightPhase > 0.1 && eightPhase < 0.4;
+  const isLeft = eightPhase > 0.6 && eightPhase < 0.9;
+  const isCenter = !isRight && !isLeft;
+
+  ['', 'fs-'].forEach(pref => {
+    const l = document.getElementById(pref + 'st-left');
+    const c = document.getElementById(pref + 'st-center');
+    const r = document.getElementById(pref + 'st-right');
+    if (l && c && r) {
+      l.classList.toggle('active-st', isLeft);
+      c.classList.toggle('active-st', isCenter);
+      r.classList.toggle('active-st', isRight);
+    }
+  });
+
+  const prevC = document.getElementById('canvasEightPreview');
+  drawEight(prevC.getContext('2d'), prevC.width, prevC.height, eightPhase);
+
+  if (currentFsMode === 'eight') {
+    const fsC = document.getElementById('fsCanvas');
+    drawEight(fsC.getContext('2d'), fsC.width, fsC.height, eightPhase);
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// Init
+renderClub();
+renderSchedules();
+drawVertOlympika(document.getElementById('canvasVertPreview').getContext('2d'), 160, 310);
+drawHorizCircles(document.getElementById('canvasHorizPreview').getContext('2d'), 320, 110, false);
+drawHorizCircles(document.getElementById('canvasFivePreview').getContext('2d'), 320, 110, true);
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
